@@ -1,0 +1,89 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20260616-01-create-order
+      author: mariia_chhh
+      changes:
+        - createTable:
+            tableName: orders
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: order_pk
+                    nullable: false
+              - column:
+                  name: customer_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: order_date
+                  type: timestamp
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 20260616-02-create-order-item
+      author: mariia_chhh
+      changes:
+        - createTable:
+            tableName: order_item
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: order_item_pk
+                    nullable: false
+              - column:
+                  name: product_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: quantity
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price
+                  type: numeric(19, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: order_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 20260616-03-add-order-foreign-keys
+      author: mariia_chhh
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: order_item
+            baseColumnNames: order_id
+            constraintName: order_item_order_id_fk
+            referencedTableName: orders
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+  - changeSet:
+      id: 20260616-04-add-order-checks
+      author: mariia_chhh
+      changes:
+        - sql:
+            sql: ALTER TABLE orders ADD CONSTRAINT order_status_chk CHECK (status IN ('CREATED', 'PROCESSING', 'COMPLETED', 'CANCELED'));
+        - sql:
+            sql: ALTER TABLE order_item ADD CONSTRAINT order_item_quantity_chk CHECK (quantity > 0);
+        - sql:
+            sql: ALTER TABLE order_item ADD CONSTRAINT order_item_price_chk CHECK (price >= 0);
